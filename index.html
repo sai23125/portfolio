@@ -277,7 +277,7 @@ section[id], h3[id] { scroll-margin-top: 72px; }
     <div class="wrap">
       <p class="eyebrow">About</p>
       <h2>Curious about software, <b>AI/ML and data.</b></h2>
-      <p class="lede">I am a B.Tech student at Malla Reddy College of Engineering and Technology. My work so far covers Python development, machine learning basics, Flask web apps and cloud fundamentals on Google Cloud and AWS. I enjoy turning an idea into a working tool, whether that is a campaign analytics assistant or a payment flow for a print shop.</p>
+      <p class="lede">I am a B.Tech student at Malla Reddy College of Engineering and Technology. My work so far covers Python development, machine learning basics, Flask web apps and cloud fundamentals on Google Cloud and AWS. I enjoy turning an idea into a working tool, whether that is a campaign analytics assistant or a payment flow for a print shop. I am also working on an independent research project on lossless compression of large language model weights.</p>
     </div>
   </section>
 
@@ -338,6 +338,26 @@ section[id], h3[id] { scroll-margin-top: 72px; }
           <h3>Social Media Sentiment Analysis</h3>
           <p class="body">A sentiment-analysis project on text data using machine learning concepts.</p>
           <ul class="chips"><li class="chip">Machine learning</li><li class="chip">NLP</li><li class="chip">Python</li></ul>
+        </article>
+        <article class="card">
+          <h3><a href="#cert-research-lace-llm">LACE-LLM: Lossless Compression for LLM Weights</a></h3>
+          <p class="meta">Independent research · ongoing</p>
+          <p class="body">Independent AI/ML and systems research on strictly lossless compression of large language model weights, using tensor-wise byte shuffling and Zstandard, with SHA-256 checks to verify exact reconstruction.</p>
+          <ul class="chips"><li class="chip">Research</li><li class="chip">LLM compression</li><li class="chip">Python</li></ul>
+          <a class="card-more" href="#cert-research-lace-llm">View research details →</a>
+        </article>
+        <article class="card">
+          <h3><a href="#cert-intern-codgen">Student Performance Prediction</a></h3>
+          <p class="meta">Machine learning · CodGen internship project</p>
+          <p class="body">A model that predicts a student's final grade from 12 input features in a 1,000-record dataset. I compared Random Forest and SVM and tuned the Random Forest with GridSearchCV. Evaluation score: 83/100 (Excellent).</p>
+          <ul class="chips"><li class="chip">scikit-learn</li><li class="chip">Random Forest</li><li class="chip">GridSearchCV</li></ul>
+          <a class="card-more" href="#cert-intern-codgen">View project report and certificate →</a>
+        </article>
+        <article class="card">
+          <h3>Calco: Calorie Scanner App</h3>
+          <p class="meta">In progress</p>
+          <p class="body">An AI-assisted calorie-scanning app concept that aims to help users identify food items and understand their nutritional information through a simple interface. Still under development.</p>
+          <ul class="chips"><li class="chip">AI</li><li class="chip">App concept</li><li class="chip">In progress</li></ul>
         </article>
       </div>
     </div>
@@ -417,6 +437,8 @@ section[id], h3[id] { scroll-margin-top: 72px; }
             <li><span>DCode Soft Tech Solutions workshop</span><span>Technical workshop</span></li>
             <li class="link"><a href="#cert-ethical-hacking-workshop"><span>Ethical Hacking workshop · World On Networks, BITS Pilani Hyderabad</span><span>2-day technical workshop · 21–22 Nov 2026</span></a></li>
             <li class="link"><a href="#cert-tata-imagination-quiz"><span>Tata Imagination Challenge 2026 Quiz</span><span>Participant</span></a></li>
+            <li><span>Google DevFest Hyderabad 2026</span><span>Participant</span></li>
+            <li><span>Hack4Hyd 2.5 · Hyderabad</span><span>Participant</span></li>
           </ul>
         </div>
       </div>
@@ -588,6 +610,19 @@ section[id], h3[id] { scroll-margin-top: 72px; }
         { src: "assets/codgen-report-1.jpg", cap: "Performance report · page 1" },
         { src: "assets/codgen-report-2.jpg", cap: "Performance report · page 2 (mentor's feedback)" }
       ] },
+    { id: "research-lace-llm", group: "project", back: { href: "#projects", label: "← Projects" },
+      title: "LACE-LLM: Lossless AI Compression Engine for Large Language Models", kind: "Independent research · ongoing",
+      status: "Independent research, ongoing", project: "LACE-LLM",
+      about: "LACE-LLM is my independent AI/ML and systems research project on strictly lossless compression of large language model weights. The goal is to make model files smaller without changing a single bit, with a focus on CPU-friendly, low-resource use. The work is ongoing and not yet published; measurements will be added here once they are validated.",
+      points: [
+        "Applies tensor-wise byte shuffling to rearrange weight data so it compresses better.",
+        "Compresses the shuffled tensors with Zstandard.",
+        "Uses SHA-256 hashes to verify that the decompressed weights match the originals exactly.",
+        "Implemented as a Python-based experimental pipeline.",
+        "Experiment 1: compression and exact reconstruction. Experiment 2: shuffle experimentation. Experiment 3: further compression experiments and result generation.",
+        "Research direction: CPU-friendly compression for low-resource LLM use."
+      ],
+      skills: ["Python", "Zstandard", "SHA-256", "Byte shuffling", "LLM weights", "Research"] }
   ];
 
   var home = document.getElementById("top");
@@ -625,7 +660,7 @@ section[id], h3[id] { scroll-margin-top: 72px; }
         '<p class="lede">' + esc(c.about) + '</p>' +
         '<dl class="specs">' +
           spec("Issued by", c.issuer) + spec("Platform", c.platform) + spec("Grade", c.grade, "hl") + spec("Score", c.score, "hl") +
-          spec("Date", c.date) + spec("Duration", c.duration) + spec("Place", c.place) + spec("Project", c.project) + spec("Mentor", c.mentor) +
+          spec("Status", c.status) + spec("Date", c.date) + spec("Duration", c.duration) + spec("Place", c.place) + spec("Project", c.project) + spec("Mentor", c.mentor) +
           spec("Signed by", c.signedBy) + spec("Certificate code", c.code) + verifySpec(c) +
         '</dl>' +
         (points ? '<p class="eyebrow sec-label">Highlights</p><ul class="points">' + points + '</ul>' : '') +

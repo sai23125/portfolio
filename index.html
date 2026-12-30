@@ -1,5 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Sai Pavan Portfolio</title>
+<meta name="referrer" content="no-referrer">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -453,8 +454,8 @@ section[id], h3[id] { scroll-margin-top: 72px; }
       <h2>Let us build <b>something together.</b></h2>
       <p class="lede">I am looking for an internship in software engineering, AI/ML or data. Send me a message or find me online.</p>
       <div class="reach">
-        <div class="item"><span class="k">Email</span><span class="v" id="v-email">bsaipavan2312@gmail.com</span><button class="copy" type="button" data-target="v-email">Copy</button></div>
-        <div class="item"><span class="k">Phone</span><span class="v" id="v-phone">+91 77948 23373</span><button class="copy" type="button" data-target="v-phone">Copy</button></div>
+        <div class="item"><span class="k">Email</span><span class="v" id="v-email" data-p="=02bj5CbpFWbnBkMxMjMuFmdhBXahNnY">Hidden from bots · tap Show</span><button class="copy show" type="button" data-target="v-email">Show</button><button class="copy" type="button" data-target="v-email">Copy</button></div>
+        <div class="item"><span class="k">Phone</span><span class="v" id="v-phone" data-p="zczMzIDI4QTO3cDIxkzK">Hidden from bots · tap Show</span><button class="copy show" type="button" data-target="v-phone">Show</button><button class="copy" type="button" data-target="v-phone">Copy</button></div>
         <div class="item"><span class="k">LinkedIn</span><a class="v" href="https://linkedin.com/in/saipavan2312" target="_blank" rel="noopener">linkedin.com/in/saipavan2312</a></div>
         <div class="item"><span class="k">GitHub</span><a class="v" href="https://github.com/sai23125" target="_blank" rel="noopener">github.com/sai23125</a></div>
         <div class="item"><span class="k">Location</span><span class="v">Hyderabad, India</span></div>
@@ -471,9 +472,23 @@ section[id], h3[id] { scroll-margin-top: 72px; }
 
 <script>
 (function () {
-  document.querySelectorAll('.copy').forEach(function (btn) {
+  function reveal(el) {
+    if (el && el.getAttribute('data-p')) {
+      try { el.textContent = atob(el.getAttribute('data-p').split('').reverse().join('')); el.removeAttribute('data-p'); } catch (e) {}
+    }
+  }
+  document.querySelectorAll('.copy.show').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      reveal(document.getElementById(btn.getAttribute('data-target')));
+      btn.hidden = true;
+    });
+  });
+  document.querySelectorAll('.copy:not(.show)').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var el = document.getElementById(btn.getAttribute('data-target'));
+      reveal(el);
+      var sb = document.querySelector('.copy.show[data-target="' + btn.getAttribute('data-target') + '"]');
+      if (sb) sb.hidden = true;
       var text = el ? el.textContent.trim() : '';
       var done = function () {
         btn.textContent = 'Copied'; btn.classList.add('done');

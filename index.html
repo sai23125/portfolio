@@ -207,6 +207,8 @@ footer span { max-width: 1120px; }
 .pager a:hover { color: #fff; }
 .pager a.next { margin-left: auto; text-align: right; }
 .cert-frame a { display: block; cursor: zoom-in; }
+.cert-frame canvas.pic { display: block; width: 100%; height: auto; min-height: 120px; border-radius: 18px; background: rgba(255, 255, 255, 0.05); -webkit-touch-callout: none; user-select: none; }
+.pic-toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 50; max-width: min(92vw, 520px); padding: 12px 18px; border-radius: 14px; background: rgba(2, 10, 31, 0.92); border: 1px solid rgba(255, 255, 255, 0.35); color: #fff; font-size: 13px; line-height: 1.5; text-align: center; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4); }
 .detail ul.points { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 12px; font-size: 15px; line-height: 1.55; color: #eaf2ff; max-width: 860px; }
 .detail ul.points li { padding-left: 22px; position: relative; }
 .detail ul.points li::before { content: ""; position: absolute; left: 0; top: 0.6em; width: 8px; height: 8px; border-radius: 50%; background: var(--sky); }
@@ -532,8 +534,6 @@ section[id], h3[id] { scroll-margin-top: 72px; }
       try { navigator.clipboard.writeText(text).then(done, fallback); } catch (e) { fallback(); }
     });
   });
-  document.addEventListener('contextmenu', function (e) { if (e.target && e.target.closest && e.target.closest('.cert-frame img')) e.preventDefault(); });
-  document.addEventListener('dragstart', function (e) { if (e.target && e.target.closest && e.target.closest('.cert-frame img')) e.preventDefault(); });
 
   var links = Array.prototype.slice.call(document.querySelectorAll('.nav a'));
   var map = {};
@@ -686,8 +686,13 @@ section[id], h3[id] { scroll-margin-top: 72px; }
   function figures(c) {
     var list = c.images || (c.img ? [{ src: c.img, cap: "Certificate image", plain: true }] : []);
     return list.map(function (f) {
-      var img = '<img loading="lazy" src="' + esc(f.src) + '" alt="' + esc(c.title + " — " + f.cap) + '">';
-      var inner = f.plain ? img : '<a href="' + esc(f.src) + '" target="_blank" rel="noopener" title="Open full size">' + img + '</a>';
+      var alt = esc(c.title + " — " + f.cap);
+      var inner;
+      if (f.plain) { inner = '<img loading="lazy" src="' + esc(f.src) + '" alt="' + alt + '">'; }
+      else {
+        var pic = '<canvas class="pic" role="img" aria-label="' + alt + '" data-src="' + esc(f.src.replace("assets/", "assets/view/")) + '"></canvas>';
+        inner = '<a href="' + esc(f.src) + '" target="_blank" rel="noopener" title="Open full size">' + pic + '</a>';
+      }
       return '<figure class="cert-frame">' + inner + '<figcaption>' + esc(f.cap) + '</figcaption></figure>';
     }).join("");
   }
@@ -722,6 +727,58 @@ section[id], h3[id] { scroll-margin-top: 72px; }
       '</article></div></div>' +
       '<footer><span>Barre Sai Pavan</span><span>Portfolio · 2026</span></footer>';
   }
+  var pics = [], wmTimer = 0, toastEl = null;
+  function paint(p, marked) {
+    var cv = p.cv, w = cv.width, h = cv.height, ctx = cv.getContext("2d");
+    ctx.clearRect(0, 0, w, h); ctx.drawImage(p.img, 0, 0);
+    if (!marked) return;
+    var size = Math.max(18, Math.round(w / 30)), text = "SAI PAVAN \u00b7 PORTFOLIO VIEW ONLY", step = Math.round(size * 5);
+    ctx.save(); ctx.translate(w / 2, h / 2); ctx.rotate(-30 * Math.PI / 180);
+    ctx.font = "700 " + size + "px sans-serif"; ctx.textBaseline = "middle";
+    var tw = ctx.measureText(text).width + size * 3, diag = Math.sqrt(w * w + h * h), row = 0;
+    for (var y = -diag; y < diag; y += step, row++) {
+      for (var x = -diag - (row % 2) * tw / 2; x < diag; x += tw) {
+        ctx.fillStyle = "rgba(255,255,255,0.55)"; ctx.fillText(text, x + 2, y + 2);
+        ctx.fillStyle = "rgba(40,40,40,0.38)"; ctx.fillText(text, x, y);
+      }
+    }
+    ctx.restore();
+  }
+  function hydrate(root) {
+    pics = [];
+    root.querySelectorAll("canvas.pic").forEach(function (cv) {
+      var img = new Image();
+      img.onload = function () {
+        cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+        var p = { cv: cv, img: img }; pics.push(p); paint(p, false);
+      };
+      img.src = cv.getAttribute("data-src");
+    });
+  }
+  function flash() {
+    if (!pics.length) return;
+    pics.forEach(function (p) { paint(p, true); });
+    if (!toastEl) {
+      toastEl = document.createElement("div"); toastEl.className = "pic-toast"; toastEl.setAttribute("role", "status");
+      toastEl.textContent = "These documents are protected. Message me if you need a copy.";
+      document.body.appendChild(toastEl);
+    }
+    toastEl.hidden = false;
+    clearTimeout(wmTimer);
+    wmTimer = setTimeout(function () { pics.forEach(function (p) { paint(p, false); }); toastEl.hidden = true; }, 4000);
+  }
+  function guard(e) {
+    var t = e.target;
+    if (t && t.closest && t.closest(".cert-frame")) { e.preventDefault(); flash(); }
+  }
+  document.addEventListener("contextmenu", guard);
+  document.addEventListener("dragstart", guard);
+  window.addEventListener("beforeprint", function () { pics.forEach(function (p) { paint(p, true); }); });
+  window.addEventListener("afterprint", function () { pics.forEach(function (p) { paint(p, false); }); });
+  document.addEventListener("keyup", function (e) { if (e.key === "PrintScreen") flash(); });
+  document.addEventListener("keydown", function (e) {
+    if ((e.ctrlKey || e.metaKey) && /^[sp]$/i.test(e.key) && !view.hidden) flash();
+  });
   function clean() {
     return location.pathname + location.search;
   }
@@ -733,6 +790,7 @@ section[id], h3[id] { scroll-margin-top: 72px; }
     var idx = h.indexOf("cert-") === 0 ? indexOf(h.slice(5)) : -1;
     if (idx >= 0) {
       view.innerHTML = render(idx);
+      hydrate(view);
       home.hidden = true; view.hidden = false;
       window.scrollTo(0, 0);
       return;

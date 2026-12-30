@@ -722,22 +722,15 @@ section[id], h3[id] { scroll-margin-top: 72px; }
       '</article></div></div>' +
       '<footer><span>Barre Sai Pavan</span><span>Portfolio · 2026</span></footer>';
   }
-  function cameFromSite() {
-    try { return sessionStorage.getItem("navFromSite") === "1"; } catch (e) { return false; }
+  function clean() {
+    return location.pathname + location.search;
   }
-  document.addEventListener("click", function (e) {
-    var a = e.target && e.target.closest ? e.target.closest('a[href^="#cert-"]') : null;
-    if (a && e.isTrusted) { try { sessionStorage.setItem("navFromSite", "1"); } catch (err) {} }
-  }, true);
-  function route() {
-    var h = "";
-    try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) { h = ""; }
-    var isDetail = h.indexOf("cert-") === 0;
-    if (isDetail && !cameFromSite()) {
-      try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
-      h = ""; isDetail = false;
-    }
-    var idx = isDetail ? indexOf(h.slice(5)) : -1;
+  function decode(x) {
+    try { return decodeURIComponent(x); } catch (e) { return ""; }
+  }
+  function route(h) {
+    h = h || "";
+    var idx = h.indexOf("cert-") === 0 ? indexOf(h.slice(5)) : -1;
     if (idx >= 0) {
       view.innerHTML = render(idx);
       home.hidden = true; view.hidden = false;
@@ -750,8 +743,36 @@ section[id], h3[id] { scroll-margin-top: 72px; }
     if (el) { el.scrollIntoView(); }
     else if (wasHidden) { window.scrollTo(0, 0); }
   }
-  window.addEventListener("hashchange", route);
-  route();
+  // Navigate inside the page without ever putting #something in the address bar.
+  function go(h) {
+    try { history.pushState({ t: h }, "", clean()); } catch (e) {}
+    route(h);
+  }
+  document.addEventListener("click", function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a) return;
+    e.preventDefault();
+    var h = decode(a.getAttribute("href").slice(1));
+    if (h.indexOf("cert-") === 0 && !e.isTrusted) return;
+    go(h);
+  });
+  window.addEventListener("popstate", function (e) {
+    route(e.state && e.state.t ? e.state.t : "");
+  });
+  window.addEventListener("hashchange", function () {
+    var h = decode(location.hash.slice(1));
+    if (h.indexOf("cert-") === 0) h = "";
+    try { history.replaceState({ t: h }, "", clean()); } catch (e) {}
+    route(h);
+  });
+  var start = history.state && history.state.t ? history.state.t : "";
+  if (!start) {
+    var first = decode(location.hash.slice(1));
+    if (first && first.indexOf("cert-") !== 0) start = first;
+  }
+  try { history.replaceState({ t: start }, "", clean()); } catch (e) {}
+  route(start);
 })();
 </script>
 

@@ -176,6 +176,12 @@ h3 { font-family: var(--font-mono); font-size: 15px; font-weight: 600; letter-sp
 .copy { font: inherit; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #fff; background: var(--action); border: 1px solid var(--action); border-radius: 8px; padding: 8px 16px; cursor: pointer; transition: background .2s; }
 .copy:hover { background: #2b7cff; }
 .copy.done { background: #14804f; border-color: #14804f; }
+.chk { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.chk-q { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; }
+.chk input { width: 54px; font: inherit; color: #fff; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.45); border-radius: 8px; padding: 7px 8px; text-align: center; }
+.chk input:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.chk-msg { font-size: 12px; color: #ffd9a0; }
+.cert-frame img { -webkit-user-drag: none; user-select: none; -webkit-touch-callout: none; }
 
 footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding-block: 26px; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: #06183f; background: var(--ice); margin-inline: calc(50% - 50vw); padding-inline: max(16px, env(safe-area-inset-left, 0px)); }
 footer span { max-width: 1120px; }
@@ -476,19 +482,45 @@ section[id], h3[id] { scroll-margin-top: 72px; }
       try { el.textContent = atob(el.getAttribute('data-p').split('').reverse().join('')); el.removeAttribute('data-p'); } catch (e) {}
     }
   }
+  function ask(el, sb) {
+    if (!el || !el.getAttribute('data-p') || el.getAttribute('data-ask')) return;
+    el.setAttribute('data-ask', '1');
+    if (sb) sb.hidden = true;
+    var fails = 0, lockUntil = 0, q = [0, 0];
+    function pick() { q = [2 + Math.floor(Math.random() * 8), 2 + Math.floor(Math.random() * 8)]; }
+    var wrap = document.createElement('span'); wrap.className = 'chk';
+    var label = document.createElement('label'); label.className = 'chk-q';
+    var inp = document.createElement('input'); inp.type = 'text'; inp.inputMode = 'numeric'; inp.autocomplete = 'off'; inp.size = 3; inp.maxLength = 3; inp.setAttribute('aria-label', 'Answer to the question that confirms you are human');
+    var go = document.createElement('button'); go.type = 'button'; go.className = 'copy ok'; go.textContent = 'OK';
+    var msg = document.createElement('span'); msg.className = 'chk-msg'; msg.setAttribute('role', 'status');
+    function show() { label.firstChild && label.removeChild(label.firstChild); label.insertBefore(document.createTextNode('Are you human? ' + q[0] + ' + ' + q[1] + ' = '), label.firstChild); }
+    function submit(ev) {
+      if (!ev.isTrusted) return;
+      if (Date.now() < lockUntil) { msg.textContent = 'Too many tries. Wait a few seconds.'; return; }
+      if (parseInt(inp.value, 10) === q[0] + q[1]) { el.removeAttribute('data-ask'); reveal(el); return; }
+      fails++; inp.value = ''; pick(); show();
+      if (fails >= 4) { fails = 0; lockUntil = Date.now() + 15000; msg.textContent = 'Too many tries. Wait 15 seconds.'; } else { msg.textContent = 'Not quite, try again.'; }
+      inp.focus();
+    }
+    go.addEventListener('click', submit);
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); submit(e); } });
+    pick(); label.appendChild(document.createTextNode('')); label.appendChild(inp); show();
+    wrap.appendChild(label); wrap.appendChild(go); wrap.appendChild(msg);
+    el.textContent = ''; el.appendChild(wrap); inp.focus();
+  }
   document.querySelectorAll('.copy.show').forEach(function (btn) {
     btn.addEventListener('click', function (ev) {
       if (!ev.isTrusted) return;
-      reveal(document.getElementById(btn.getAttribute('data-target')));
-      btn.hidden = true;
+      ask(document.getElementById(btn.getAttribute('data-target')), btn);
     });
   });
   document.querySelectorAll('.copy:not(.show)').forEach(function (btn) {
     btn.addEventListener('click', function (ev) {
       var el = document.getElementById(btn.getAttribute('data-target'));
-      if (ev.isTrusted) reveal(el);
-      var sb = document.querySelector('.copy.show[data-target="' + btn.getAttribute('data-target') + '"]');
-      if (sb) sb.hidden = true;
+      if (el && el.getAttribute('data-p')) {
+        if (ev.isTrusted) ask(el, document.querySelector('.copy.show[data-target="' + btn.getAttribute('data-target') + '"]'));
+        return;
+      }
       var text = el ? el.textContent.trim() : '';
       var done = function () {
         btn.textContent = 'Copied'; btn.classList.add('done');
@@ -500,6 +532,8 @@ section[id], h3[id] { scroll-margin-top: 72px; }
       try { navigator.clipboard.writeText(text).then(done, fallback); } catch (e) { fallback(); }
     });
   });
+  document.addEventListener('contextmenu', function (e) { if (e.target && e.target.closest && e.target.closest('.cert-frame img')) e.preventDefault(); });
+  document.addEventListener('dragstart', function (e) { if (e.target && e.target.closest && e.target.closest('.cert-frame img')) e.preventDefault(); });
 
   var links = Array.prototype.slice.call(document.querySelectorAll('.nav a'));
   var map = {};

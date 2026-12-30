@@ -722,10 +722,22 @@ section[id], h3[id] { scroll-margin-top: 72px; }
       '</article></div></div>' +
       '<footer><span>Barre Sai Pavan</span><span>Portfolio · 2026</span></footer>';
   }
+  function cameFromSite() {
+    try { return sessionStorage.getItem("navFromSite") === "1"; } catch (e) { return false; }
+  }
+  document.addEventListener("click", function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="#cert-"]') : null;
+    if (a && e.isTrusted) { try { sessionStorage.setItem("navFromSite", "1"); } catch (err) {} }
+  }, true);
   function route() {
     var h = "";
     try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) { h = ""; }
-    var idx = h.indexOf("cert-") === 0 ? indexOf(h.slice(5)) : -1;
+    var isDetail = h.indexOf("cert-") === 0;
+    if (isDetail && !cameFromSite()) {
+      try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+      h = ""; isDetail = false;
+    }
+    var idx = isDetail ? indexOf(h.slice(5)) : -1;
     if (idx >= 0) {
       view.innerHTML = render(idx);
       home.hidden = true; view.hidden = false;
